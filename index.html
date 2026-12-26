@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Заявка | Гектор</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#2857ed" d="M1 1h30v7H8v23H1zm11 11h19v7H19v12h-7z"/></svg>Гектор</strong>
+  <span>Кабинет покупателя</span>
+  <label>Демо <select id="demo" aria-label="Сценарий демонстрации">
+    <option>Заявка принята</option><option>Идёт подбор</option>
+    <option selected>Частичный счёт</option><option>Счёт оплачен</option>
+    <option>Отгрузка</option>
+  </select></label>
+</div></header>
+<main class="wrap" hidden>
+  <div class="bar title"><h1></h1>
+    <details><summary></summary><dl></dl></details>
+  </div>
+  <div class="overview" aria-live="polite">
+    <section>
+      <ol aria-label="Этапы заявки"></ol>
+      <h2 id="headline"></h2>
+      <p id="action"></p>
+    </section>
+    <aside>
+      <div class="bar"><span id="bill"></span><b id="payment"></b></div>
+      <strong id="amount"></strong>
+      <a download id="pdf"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Скачать счёт <small>PDF</small></a>
+      <small>Учебный пример. Не оплачивайте счёт.</small>
+    </aside>
+  </div>
+  <article>
+    <div class="bar toolbar"><h2>Состав заявки</h2><div id="filters" role="group" aria-label="Фильтр позиций"></div></div>
+    <table aria-label="Товары в заявке">
+      <thead><tr><th>Ваша заявка</th><th>Предложение поставщика</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th>Отгрузка</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <footer aria-live="polite"></footer>
+  </article>
+</main>
+<p id="loading" role="status">Загружаем заявку…</p>
+</body></html>
