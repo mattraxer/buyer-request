@@ -60,7 +60,7 @@ td small {display:block;font-weight:400;margin-top:4px;font-size:12px}
 :is(td,th):is(:nth-child(3),:nth-child(4),:nth-child(5)) {white-space:nowrap;text-align:right}
 td:nth-child(5) {font-weight:650}
 :is(td,th):last-child {padding-right:22px;padding-left:28px;width:18%;text-align:left;color:var(--muted);font-size:13px}
-footer {padding:22px;text-align:right;white-space:pre-wrap;font-weight:600}
+footer {padding:22px;text-align:right;font-weight:600}
 #loading {margin:15vh auto;text-align:center}
 @media(max-width:1060px) {
   .overview {grid-template-columns:1fr}

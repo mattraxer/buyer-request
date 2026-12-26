@@ -81,7 +81,7 @@ function show(order, state) {
     $('tbody').replaceChildren(...rows.map(item => row(item, state.step === 3)))
     $('footer').textContent = rows === pending || !matched.length
       ? 'Позиции без цены в итог не входят'
-      : 'Итого по подобранным позициям (' + matched.length + ')   ' + price(total)
+      : 'Итого по подобранным товарам ' + price(total)
   }
 
   filters.replaceChildren()
