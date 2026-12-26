@@ -105,3 +105,18 @@ footer {padding:22px;text-align:right;white-space:pre-wrap;font-weight:600}
   #filters {width:100%}
   button {flex:auto;padding:9px 2px;font-size:12px}
 }
+.selection {display:flex;align-items:center;gap:14px;font-size:14px;margin-top:18px}
+#progress {display:flex;flex:1;gap:4px}
+#progress span {height:8px;flex:1;border-radius:2px;background:#dce4ef}
+#progress .matched {background:#2457de}
+#remaining {padding:6px 0;color:#1847ce;font-weight:600}
+#remaining:hover {text-decoration:underline}
+tbody tr:hover {background:#f7faff}
+tbody tr:has(.pending) {background:#fffbf1}
+@media(max-width:660px) {
+  ol {margin-bottom:20px}
+  .selection {display:grid;grid-template-columns:1fr auto;gap:4px;margin-top:10px;font-size:13px}
+  #progress {grid-row:2;grid-column:1/-1}
+  #remaining {font-size:13px}
+  select {width:145px}
+}

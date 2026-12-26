@@ -13,7 +13,7 @@
   <span>Кабинет покупателя</span>
   <label>Демо <select id="demo" aria-label="Сценарий демонстрации">
     <option>Заявка принята</option><option>Идёт подбор</option>
-    <option selected>Частичный счёт</option><option>Счёт оплачен</option>
+    <option selected>Счёт на 9 позиций</option><option>Счёт оплачен</option>
     <option>Отгрузка</option>
   </select></label>
 </div></header>
@@ -26,6 +26,11 @@
       <ol aria-label="Этапы заявки"></ol>
       <h2 id="headline"></h2>
       <p id="action"></p>
+      <div class="selection">
+        <span id="selection"></span>
+        <div id="progress" aria-hidden="true"></div>
+        <button id="remaining"></button>
+      </div>
     </section>
     <aside>
       <div class="bar"><span id="bill"></span><b id="payment"></b></div>

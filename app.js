@@ -9,14 +9,13 @@ function element(tag, text, className = '') {
   return node
 }
 
-// Поздние этапы относятся только к первой партии. Десятая строка остаётся открытой.
-const steps = ['Принята', 'Подбор', 'Предложение', 'Отгрузка']
+const steps = ['Заявка', 'Подбор', 'Сборка', 'Отгрузка']
 const scenarios = [
-  { step: 0, count: 0, title: 'Получили вашу заявку', hint: 'Дальше проверим наличие у поставщиков. От вас пока ничего не требуется.' },
-  { step: 1, count: 3, title: 'Подбираем товары', hint: 'Сверяем цены и сроки отгрузки. Дождитесь предложения, пока ничего делать не нужно.' },
-  { step: 2, invoice: true, title: 'Подобрали 9 из 10 позиций', hint: 'Проверьте замены и цены в счёте. Тройник DN160/110 ещё подбираем. Он не вошёл в счёт, поэтому общая сумма заявки может вырасти.' },
-  { step: 2, invoice: true, paid: true, title: 'Готовим 9 позиций к отгрузке', hint: 'Оплату получили. Дождитесь отгрузки. Тройник DN160/110 предложим отдельно, когда найдём поставщика.' },
-  { step: 3, invoice: true, paid: true, title: 'Отгрузили 9 позиций', hint: 'Проверьте товары при получении. По тройнику DN160/110 ещё ждём ответ поставщика.' }
+  { step: 0, count: 0, title: 'Заявка принята', hint: 'Проверим наличие у поставщиков. От вас пока ничего не требуется.' },
+  { step: 1, count: 3, title: 'Подбираем товары', hint: 'Уточняем цены и сроки. Дождитесь счёта.' },
+  { step: 1, invoice: true, title: 'Счёт готов на 9 позиций', hint: 'Проверьте товары и цены. Тройник DN160/110 в счёт не вошёл. После подбора итог заявки может вырасти.' },
+  { step: 2, invoice: true, paid: true, title: 'Собираем первую партию', hint: 'Получили оплату за 9 позиций. Дождитесь отгрузки. Тройник предложим отдельно.' },
+  { step: 3, invoice: true, paid: true, title: 'Отгрузили 9 позиций', hint: 'При получении сверьте товары со счётом. По тройнику ещё ждём ответа поставщика.' }
 ]
 
 function row(item, shipped) {
@@ -50,11 +49,15 @@ function show(order, state) {
   const pending = items.filter(item => item.status === 'pending')
   const total = matched.reduce((sum, item) => sum + item.lineTotalKopecks, 0)
   $('ol').replaceChildren(...steps.map((label, index) => {
-    const li = element('li', label, index < state.step ? 'done' : '')
+    const name = index === 1 && state.invoice ? 'Счёт' : label
+    const li = element('li', name, index < state.step ? 'done' : '')
     if (index === state.step) li.setAttribute('aria-current', 'step')
     li.prepend(element('i', index < state.step ? '✓' : index + 1))
     return li
   }))
+  $('ol').setAttribute('aria-label', state.invoice ? 'Первая партия' : 'Заявка')
+  $('#progress').replaceChildren(...items.map(item => element('span', '', item.status)))
+  $('#selection').textContent = 'Подобрано ' + matched.length + ' из ' + items.length
   $('#headline').textContent = state.title
   $('#action').textContent = state.hint
   $('#bill').textContent = state.invoice ? 'Счёт № ' + order.invoice.number : 'Счёт ещё не готов'
@@ -69,20 +72,34 @@ function show(order, state) {
     : 'Сумма предварительная. PDF появится вместе с предложением.'
 
   const filters = $('#filters')
-  filters.replaceChildren()
-  for (const [label, rows] of [['Все', items], ['Подобраны', matched], ['В подборе', pending]]) {
-    const button = element('button', label + ' ' + rows.length)
-    button.disabled = !rows.length
-    button.onclick = () => {
-      for (const other of filters.children) other.setAttribute('aria-pressed', other === button)
-      $('tbody').replaceChildren(...rows.map(item => row(item, state.step === 3)))
-      $('footer').textContent = rows === pending || !matched.length
-        ? 'Позиции без цены в итог не входят'
-        : 'Итого по подобранным позициям (' + matched.length + ')   ' + price(total)
+  const groups = new Map([['Все', items], ['Подобраны', matched], ['В подборе', pending]])
+  function selectGroup(label) {
+    for (const button of filters.children) {
+      button.setAttribute('aria-pressed', button.dataset.group === label)
     }
+    const rows = groups.get(label)
+    $('tbody').replaceChildren(...rows.map(item => row(item, state.step === 3)))
+    $('footer').textContent = rows === pending || !matched.length
+      ? 'Позиции без цены в итог не входят'
+      : 'Итого по подобранным позициям (' + matched.length + ')   ' + price(total)
+  }
+
+  filters.replaceChildren()
+  for (const [label, rows] of groups) {
+    const button = element('button', label + ' ' + rows.length)
+    button.dataset.group = label
+    button.disabled = !rows.length
+    button.onclick = () => selectGroup(label)
     filters.append(button)
   }
-  filters.firstChild.click()
+  $('#remaining').textContent = 'В подборе ' + pending.length + ' →'
+  $('#remaining').hidden = !pending.length
+  $('#remaining').onclick = () => {
+    selectGroup('В подборе')
+    filters.lastElementChild.focus({ preventScroll: true })
+    $('article').scrollIntoView()
+  }
+  selectGroup('Все')
 }
 
 async function start() {
@@ -96,8 +113,9 @@ async function start() {
     $('dl').append(element('dt', label), element('dd', order.payer[key]))
   }
   const demo = $('#demo')
-  demo.onchange = () => show(order, scenarios[demo.selectedIndex])
-  demo.onchange()
+  const render = () => show(order, scenarios[demo.selectedIndex])
+  demo.addEventListener('change', render)
+  render()
   $('main').hidden = false
   $('#loading').remove()
 }
