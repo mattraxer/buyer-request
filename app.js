@@ -11,11 +11,11 @@ function element(tag, text, className = '') {
 
 const steps = ['Заявка', 'Подбор', 'Сборка', 'Отгрузка']
 const scenarios = [
-  { step: 0, count: 0, title: 'Заявка принята', hint: 'Проверим наличие у поставщиков. От вас пока ничего не требуется.' },
+  { step: 0, count: 0, title: 'Заявка принята', hint: 'Проверяем наличие у поставщиков.' },
   { step: 1, count: 3, title: 'Подбираем товары', hint: 'Уточняем цены и сроки. Дождитесь счёта.' },
-  { step: 1, invoice: true, title: 'Счёт готов на 9 позиций', hint: 'Проверьте товары и цены. Тройник DN160/110 в счёт не вошёл. После подбора итог заявки может вырасти.' },
-  { step: 2, invoice: true, paid: true, title: 'Собираем первую партию', hint: 'Получили оплату за 9 позиций. Дождитесь отгрузки. Тройник предложим отдельно.' },
-  { step: 3, invoice: true, paid: true, title: 'Отгрузили 9 позиций', hint: 'При получении сверьте товары со счётом. По тройнику ещё ждём ответа поставщика.' }
+  { step: 1, invoice: true, title: 'Выставлен счёт на 9 позиций', hint: 'Сверьте товары и цены перед оплатой. Итог заявки может вырасти после подбора последней позиции.' },
+  { step: 2, invoice: true, paid: true, title: 'Собираем первую партию', hint: 'Оплата поступила. Сроки отгрузки указаны в таблице.' },
+  { step: 3, invoice: true, paid: true, title: 'Отгрузили 9 позиций', hint: 'При получении сверьте товары со счётом.' }
 ]
 
 function row(item, shipped) {
@@ -29,7 +29,7 @@ function row(item, shipped) {
   const request = cell(item.clientName, 'В заявке')
   request.prepend(element('span', String(item.id).padStart(2, '0')))
   if (item.status === 'pending') {
-    cell('', 'Предложение').append(element('b', 'Ждёт подбора', 'pending'))
+    cell('', 'Предложение').append(element('b', 'В подборе', 'pending'))
     cell(item.quantity + ' ' + item.unit, 'Количество')
     cell('Цена и срок уточняются', 'Условия').colSpan = 3
   } else {
@@ -56,15 +56,17 @@ function show(order, state) {
     return li
   }))
   $('ol').setAttribute('aria-label', state.invoice ? 'Первая партия' : 'Заявка')
-  $('#progress').replaceChildren(...items.map(item => element('span', '', item.status)))
-  $('#selection').textContent = 'Подобрано ' + matched.length + ' из ' + items.length
+  const last = pending.length === 1 ? pending[0] : null
+  $('#selection').textContent = last
+    ? 'В подборе: ' + last.clientName + ', ' + last.quantity + ' ' + last.unit
+    : 'Подобрано ' + matched.length + ' из ' + items.length
   $('#headline').textContent = state.title
   $('#action').textContent = state.hint
   $('#bill').textContent = state.invoice ? 'Счёт № ' + order.invoice.number : 'Счёт ещё не готов'
   $('#payment').textContent = state.paid ? 'Оплачен' : 'Не оплачен'
   $('#payment').hidden = !state.invoice
   $('#payment').className = state.paid ? 'paid' : 'pending'
-  $('#amount').textContent = matched.length ? price(total) : 'Ждём цены'
+  $('#amount').textContent = matched.length ? price(total) : 'Стоимость уточняется'
   $('#pdf').hidden = !state.invoice
   $('#pdf').href = order.invoice.filename
   $('#pdf').nextElementSibling.textContent = state.invoice
@@ -73,13 +75,25 @@ function show(order, state) {
 
   const filters = $('#filters')
   const groups = new Map([['Все', items], ['Подобраны', matched], ['В подборе', pending]])
+  const search = $('#search')
+  search.value = ''
+  let active = 'Все'
+  search.oninput = () => selectGroup(active)
+
   function selectGroup(label) {
+    active = label
     for (const button of filters.children) {
       button.setAttribute('aria-pressed', button.dataset.group === label)
     }
-    const rows = groups.get(label)
+    const query = search.value.trim().toLowerCase()
+    const rows = groups.get(label).filter(item => {
+      const names = [item.clientName]
+      if (item.status === 'matched') names.push(item.supplierName, item.supplierSku)
+      return names.some(name => name?.toLowerCase().includes(query))
+    })
+    $('#empty').hidden = rows.length > 0
     $('tbody').replaceChildren(...rows.map(item => row(item, state.step === 3)))
-    $('footer').textContent = rows === pending || !matched.length
+    $('footer').textContent = query ? 'Найдено: ' + rows.length : label === 'В подборе' || !matched.length
       ? 'Позиции без цены в итог не входят'
       : 'Итого по подобранным товарам ' + price(total)
   }
@@ -92,9 +106,10 @@ function show(order, state) {
     button.onclick = () => selectGroup(label)
     filters.append(button)
   }
-  $('#remaining').textContent = 'В подборе ' + pending.length + ' →'
+  $('#remaining').textContent = 'Показать в заявке →'
   $('#remaining').hidden = !pending.length
   $('#remaining').onclick = () => {
+    search.value = ''
     selectGroup('В подборе')
     filters.lastElementChild.focus({ preventScroll: true })
     $('article').scrollIntoView()

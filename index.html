@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Заявка | Гектор</title>
-  <link rel="stylesheet" href="style.css?v=compact1">
-  <script type="module" src="app.js?v=compact1"></script>
+  <link rel="stylesheet" href="style.css?v=order3">
+  <script type="module" src="app.js?v=order3"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -28,7 +28,6 @@
       <p id="action"></p>
       <div class="selection">
         <span id="selection"></span>
-        <div id="progress" aria-hidden="true"></div>
         <button id="remaining"></button>
       </div>
     </section>
@@ -40,11 +39,12 @@
     </aside>
   </div>
   <article>
-    <div class="bar toolbar"><h2>Состав заявки</h2><div id="filters" role="group" aria-label="Фильтр позиций"></div></div>
+    <div class="bar toolbar"><h2>Состав заявки</h2><input id="search" type="search" placeholder="Название или артикул" aria-label="Поиск по названию или артикулу"><div id="filters" role="group" aria-label="Фильтр позиций"></div></div>
     <table aria-label="Товары в заявке">
       <thead><tr><th>Ваша заявка</th><th>Предложение поставщика</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th>Отгрузка</th></tr></thead>
       <tbody></tbody>
     </table>
+    <p id="empty" hidden>Ничего не найдено. Проверьте запрос или выберите другой фильтр.</p>
     <footer aria-live="polite"></footer>
   </article>
 </main>
